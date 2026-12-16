@@ -16,7 +16,6 @@ const STOPS = {
   no_teams: 'couldn’t read any teams.',
   no_weeks: 'couldn’t read any matches.',
   team_name_unread: 'the team’s name couldn’t be read.',
-  matchup_slot_without_team: 'a matchup points at a team that isn’t on the team list.',
   team_number_not_this_division: 'this team number doesn’t belong to the division.',
   slot_repeated: 'two different team lines share this number.',
   captain_print: 'this looks like a captain print, with people on it. Use the plain division schedule.',
@@ -47,6 +46,9 @@ const LOOKS = {
 };
 // Worth saying; nothing to decide.
 const NOTES = {
+  opponent_removed: 'its opponent isn’t on the team list, so it will show as No play.',
+  no_matchup_in_week: 'has no matchup that week, so it will show as No play.',
+  removed_team_matchup: 'a matchup for a team that isn’t on the team list was left out.',
   break_words_unknown: 'has words Monorail doesn’t know. It will show as No play.',
   week_without_matchups: 'is printed with no matchups, so it isn’t shown.',
   name_touches_venue: 'the name runs up against the venue. Both were read.',
