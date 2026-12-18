@@ -1,5 +1,5 @@
 // Display helpers copied from old RackTime's public page.
-// COPIED ONCE, 2026-12-14, word for word. Do not edit here: a change is made in Monorail's own code, or
+// COPIED ONCE, 2026-12-14, word for word. Do not edit here: a change is made in this app's own code, or
 // recorded in docs/copied-code.md with the reason. Fingerprints of every piece are in that file.
 
 function fmtUpdated(iso) {

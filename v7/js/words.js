@@ -36,7 +36,6 @@ const LOOKS = {
   line_unused: 'a line with matchups or a playoff week has no date, so it was left out.',
   team_twice_in_week: 'plays twice.',
   team_missing_in_week: 'has no match and no bye.',
-  opponent_removed: 'its opponent isn’t on the team list, so it will show a bye.',
   date_not_on_division_night: 'the date isn’t on the division’s night.',
   dates_out_of_order: 'the date is earlier than the one before it.',
   night_unread: 'couldn’t read the night it plays.',
@@ -47,6 +46,8 @@ const LOOKS = {
 };
 // Worth saying; nothing to decide.
 const NOTES = {
+  opponent_removed: 'its opponent isn’t on the team list, so it will show as No play.',
+  no_matchup_in_week: 'has no matchup that week, so it will show as No play.',
   removed_team_matchup: 'a matchup for a team that isn’t on the team list was left out.',
   break_words_unknown: 'has words Monorail doesn’t know. It will show as No play.',
   week_without_matchups: 'is printed with no matchups, so it isn’t shown.',

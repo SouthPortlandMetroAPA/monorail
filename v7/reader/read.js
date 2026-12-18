@@ -221,13 +221,13 @@ async function buildDivision({ head, session, pages, problems: given = [] }) {
     if (e.unread) problem('matchup_unread', where);
     if (day && weekdayOf(e.date) !== day) problem('date_not_on_division_night', where);
     const used = new Map(), alone = [];
-    let dropped = 0;
+    let dropped = 0, leftOut = 0;
     const use = slot => used.set(slot, (used.get(slot) || 0) + 1);
     for (const [h, a] of e.pairs) {
       const [hk, ak] = [h, a].map(s => s === 'TD' ? 'none' : bySlot.has(s) ? 'team' : isOpen.has(s) ? 'none' : 'missing');
       // A team that isn't on the list was removed (operator, 2026-12-15). Its matchup goes; a team it leaves
       // without an opponent is settled after the week's other matchups are known.
-      if (hk === 'missing' || ak === 'missing') { out.removed++; const s = hk === 'team' ? h : ak === 'team' ? a : null; if (s === null) problem('removed_team_matchup', where); else alone.push(s); continue; }
+      if (hk === 'missing' || ak === 'missing') { out.removed++; leftOut++; const s = hk === 'team' ? h : ak === 'team' ? a : null; if (s === null) problem('removed_team_matchup', where); else alone.push(s); continue; }
       if (h === 'TD' || a === 'TD') dropped++;
       if (hk === 'team' && ak === 'team') { rows.push({ kind: 'match', week: e.week, date: e.date, home: h, away: a }); use(h); use(a); }
       else if (hk === 'team' || ak === 'team') { const s = hk === 'team' ? h : a; rows.push({ kind: 'bye', week: e.week, date: e.date, home: s }); use(s); }
@@ -239,7 +239,13 @@ async function buildDivision({ head, session, pages, problems: given = [] }) {
     // Every team appears exactly once in every week, as a match or a bye, unless the print says it was dropped.
     for (const [slot, n] of used) if (n > 1) problem('team_twice_in_week', { ...where, team: bySlot.get(slot).number });
     const missing = teams.filter(t => !used.has(t.slot));
-    if (!e.unread && missing.length > dropped) for (const t of missing) problem('team_missing_in_week', { ...where, team: t.number });
+    if (e.unread || missing.length <= dropped) continue;
+    // In a week that also names a removed team, a team with no matchup is part of the same change: a no-play day.
+    // In any other week it may be something misread, so it needs a look.
+    for (const t of missing) {
+      if (!leftOut) { problem('team_missing_in_week', { ...where, team: t.number }); continue; }
+      rows.push({ kind: 'bye', week: e.week, date: e.date, home: t.slot }); problem('no_matchup_in_week', { ...where, team: t.number });
+    }
   }
   if (!rows.some(r => r.kind === 'match')) problem('no_weeks');
 

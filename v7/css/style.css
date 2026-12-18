@@ -1,5 +1,5 @@
-/* Monorail's look: old RackTime's public page (two brand colours, header, cards, week blocks) and the card,
-   drop-zone and preview styles of its admin tab. Copied once, 2026-12-14; see docs/copied-code.md. */
+/* The look: old RackTime's public page (two brand colours, header, cards, week blocks) and the card, drop-zone
+   and preview styles of its upload tab. Copied once, 2026-12-14; see docs/copied-code.md. */
 :root {
   --spm-primary: #ea002a; --spm-accent: #0031a1;
   --bg: #f3f3f3; --card: #ffffff; --text: #1a1a1a; --muted: #5b6270; --border: #e5e7eb; --border-strong: #d1d5db;
@@ -76,14 +76,14 @@ select { font: inherit; font-weight: 700; padding: 6px 10px; border: 1px solid v
 .empty-msg { font-size: 0.88rem; line-height: 1.5; max-width: 380px; margin: 0 auto; }
 .empty-more { margin-top: 16px; }
 
-/* The operator's side */
+/* Cards, buttons and upload previews */
 .card { background: var(--card); border-radius: var(--radius); padding: 18px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid var(--border); margin-bottom: 14px; }
 .card h2 { font-size: 0.82rem; font-weight: 800; color: var(--spm-accent); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
 .card.signin { max-width: 440px; margin: 24px auto; text-align: center; }
 .card.signin p { margin: 12px 0 0; }
 .btn { display: inline-block; background: var(--spm-accent); color: #fff; text-decoration: none; padding: 9px 18px; border-radius: var(--pill); font-size: 0.88rem; font-weight: 700; border: 1.5px solid var(--spm-accent); cursor: pointer; font-family: inherit; }
 .btn:hover:not(:disabled) { background: #0046cc; }
-.btn:disabled { background: #93a4cf; border-color: #93a4cf; cursor: not-allowed; }
+.btn:disabled, .btn[aria-disabled=true] { background: #93a4cf; border-color: #93a4cf; cursor: not-allowed; }
 .btn.outline { background: #fff; border-color: var(--border-strong); color: var(--text); }
 .btn.outline:hover:not(:disabled) { background: #f5f5f5; }
 .btn.outline:disabled { background: #fff; color: #9aa1a9; border-color: var(--border); }
@@ -117,3 +117,20 @@ select { font: inherit; font-weight: 700; padding: 6px 10px; border: 1px solid v
 .pv-venue .grow { flex: 1; min-width: 160px; overflow-wrap: anywhere; }
 .pv-venue select { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .pv-same { display: block; margin-top: 2px; }
+.session-bar .grow { flex: 1; min-width: 0; }
+.signin-label { display: block; font-size: 0.86rem; font-weight: 700; color: var(--muted); margin: 12px 0 6px; text-align: left; }
+input[type=email] { display: block; width: 100%; font: inherit; padding: 10px 12px; border: 1.5px solid #8a93a3; border-radius: 10px; background: #fff; color: var(--text); margin: 0 0 12px; min-width: 0; }
+.tabs { margin-bottom: 14px; }
+.tabs .grow { flex: 1 0 20px; }
+.tab { font: inherit; font-weight: 800; font-size: 0.95rem; padding: 9px 14px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--muted); cursor: pointer; }
+.tab.active { color: var(--spm-accent); border-bottom-color: var(--spm-accent); }
+.place-email { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.place-email input { margin: 0; flex: 1; }
+#private .bar { margin: 10px 0 16px; }
+input[readonly] { background: #f0f2f5; color: var(--muted); }
+.addrs { list-style: none; margin: 8px 0 0; padding: 0; }
+.addr { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--border); }
+.addr-email { font-weight: 700; overflow-wrap: anywhere; min-width: 0; }
+.addr-when { font-size: 0.86rem; color: var(--muted); flex: 1; min-width: 120px; }
+.addr-do { display: flex; gap: 6px; }
+.btn.danger { background: var(--danger); border-color: var(--danger); }

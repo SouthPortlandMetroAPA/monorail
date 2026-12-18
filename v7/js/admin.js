@@ -1,4 +1,4 @@
-// The operator's side (?admin=1): sign in, drop schedule PDFs, look at what was read, save.
+// Monorail, the operator's online admin: sign in, drop schedule PDFs, look at what was read, save.
 //
 // SIGNING IN. One button mails a link to the office Gmail; there is nowhere to type an address. The link
 // is this page with #in=<secret>: the part after # is never sent to the web server. Opening it shows a
@@ -11,6 +11,7 @@
 // site/reader/read.js toSave() builds: teams, venues, weeks and dates.
 import { el, fill } from './dom.js';
 import { get, post } from './gate.js';
+import { drawPlaces } from './places.js';
 import { countsLine, stopsOf, looksOf, notesOf, saveTrouble } from './words.js';
 
 const PASS_KEY = 'monorail.pass';
@@ -18,8 +19,6 @@ const view = () => document.getElementById('view');
 const passNow = () => localStorage.getItem(PASS_KEY);
 
 export async function start() {
-  document.title = 'Monorail — schedules';
-  document.getElementById('subline').textContent = 'Schedules';
   window.addEventListener('hashchange', open);
   open();
 }
@@ -45,13 +44,13 @@ function drawAsk(note, kind = 'info') {
   const button = el('button', { class: 'btn', type: 'button', id: 'ask', onclick: async () => {
     button.disabled = true;
     const a = await post('/v1/auth/ask');
-    const [k, words] = a.status === 200 ? ['ok', 'Sent. Open the link in the office Gmail. It works once, for 15 minutes.']
-      : a.status === 429 ? ['err', 'Too many links were asked for this hour. Look in the office Gmail: the newest one there may still work. Otherwise wait an hour.']
+    const [k, words] = a.status === 200 && a.data.already ? ['ok', 'A link is already on its way. Look in the office Gmail; it can take a minute.']
+      : a.status === 200 ? ['ok', 'Sent. Open the link in the office Gmail. It works once, for 15 minutes.']
       : a.status === 0 ? ['err', 'Couldn’t reach Monorail. Check the connection and try again.']
       : a.data && a.data.error === 'sender_unsure' ? ['err', 'The mail service didn’t answer. The link may still arrive: look in the office Gmail before asking again.']
       : ['err', 'The email couldn’t be sent. Try again in a few minutes.'];
     status.className = 'status ' + k; status.hidden = false; fill(status, words);
-    button.disabled = a.status === 200;
+    button.disabled = false;
   } }, 'Email me a sign-in link');
   fill(view(), el('section', { class: 'card signin' }, el('h2', null, 'Sign in'), button, status));
 }
@@ -68,7 +67,7 @@ function drawLink(secret) {
       dropHash();
       return drawDesk();
     }
-    if (a.status === 0) { button.disabled = false; status.hidden = false; return fill(status, 'Couldn’t reach Monorail. Check the connection and try again.'); }
+    if (a.status !== 401 && a.status !== 400) { button.disabled = false; status.hidden = false; return fill(status, 'Couldn’t reach Monorail, so you’re not signed in yet. Try again in a moment.'); }
     dropHash();
     drawAsk('That link is used up or too old. Ask for a new one.', 'err');
   } }, 'Sign in');
@@ -85,7 +84,8 @@ function signedOut(note) {
 async function leave(everywhere) {
   const a = await post(everywhere ? '/v1/auth/out-everywhere' : '/v1/auth/out', { pass: passNow() });
   if (a.status === 200 || a.status === 401) return signedOut(everywhere ? 'Signed out on every device.' : 'Logged out.');
-  say('err', 'Couldn’t reach Monorail, so you are still signed in. Try again.');
+  const s = document.getElementById('leaveStatus');
+  if (s) { s.hidden = false; fill(s, 'Couldn’t reach Monorail, so you are still signed in. Try again.'); }
 }
 
 // ---- the desk: drop, look, save -----------------------------------------------------------------
@@ -106,6 +106,21 @@ function say(kind, words, again) {
   if (s) { s.className = 'status ' + kind; s.hidden = !words; fill(s, words, again ? [' ', el('button', { class: 'btn outline small', type: 'button', id: 'again', onclick: again[1] }, again[0])] : null); }
 }
 
+// The frame around both screens. What was dropped on Schedules is kept while looking at Locations.
+function frame(on) {
+  const tab = (id, label, draw) => el('button', { class: 'tab' + (on === id ? ' active' : ''), type: 'button', id: 'tab-' + id, 'aria-current': on === id ? 'true' : null, onclick: draw }, label);
+  const inside = el('div', { id: 'inside' });
+  document.getElementById('subline').textContent = on === 'locations' ? 'Locations' : 'Schedules';
+  fill(view(),
+    el('div', { class: 'bar tabs' }, tab('schedules', 'Schedules', drawDesk), tab('locations', 'Locations', drawLocations), el('span', { class: 'grow' }),
+      el('a', { class: 'btn outline small', href: '/racktime/' }, 'See RackTime'),
+      el('button', { class: 'btn outline small', type: 'button', id: 'out', onclick: () => leave(false) }, 'Log out'),
+      el('button', { class: 'btn outline small', type: 'button', id: 'outAll', onclick: () => leave(true) }, 'Sign out everywhere')),
+    el('p', { class: 'status err', id: 'leaveStatus', role: 'status', hidden: true }), inside);
+  return inside;
+}
+function drawLocations() { drawPlaces(frame('locations'), passNow, signedOut); }
+
 function drawDesk() {
   const picker = el('input', { type: 'file', id: 'files', accept: 'application/pdf', multiple: true, hidden: true,
     onchange: () => { take([...picker.files]); picker.value = ''; } });
@@ -115,12 +130,9 @@ function drawDesk() {
     ondrop: e => { e.preventDefault(); zone.classList.remove('over'); take([...e.dataTransfer.files]); } },
     el('span', { class: 'dz-title' }, 'Drop schedule PDFs here, or click to choose'),
     el('span', { class: 'dz-sub' }, 'Several at once is fine. They are read on this computer and never uploaded.'));
-  fill(view(),
+  fill(frame('schedules'),
     el('section', { class: 'card' },
-      el('div', { class: 'bar' }, el('h2', { class: 'grow' }, 'Schedules'),
-        el('a', { class: 'btn outline small', href: './' }, 'See the public page'),
-        el('button', { class: 'btn outline small', type: 'button', id: 'out', onclick: () => leave(false) }, 'Log out'),
-        el('button', { class: 'btn outline small', type: 'button', id: 'outAll', onclick: () => leave(true) }, 'Sign out everywhere')),
+      el('h2', null, 'Schedules'),
       zone, picker,
       el('div', { class: 'bar' },
         el('button', { class: 'btn', type: 'button', id: 'saveChanges', onclick: () => save(false) }, 'Save changes'),
@@ -291,5 +303,5 @@ async function save(all) {
   if (gone) return signedOut('You’re signed out on this browser. Not everything was saved.');
   drawPreviews();
   if (waiting.length) return take([]);                                          // files dropped while this was saving
-  say(failed ? 'err' : 'ok', failed ? saved + ' saved, ' + failed + ' not saved.' : saved + (saved === 1 ? ' schedule saved.' : ' schedules saved.') + ' The public page shows ' + (saved === 1 ? 'it' : 'them') + ' within a minute.');
+  say(failed ? 'err' : 'ok', failed ? saved + ' saved, ' + failed + ' not saved.' : saved + (saved === 1 ? ' schedule saved.' : ' schedules saved.') + ' RackTime shows ' + (saved === 1 ? 'it' : 'them') + ' within a minute.');
 }

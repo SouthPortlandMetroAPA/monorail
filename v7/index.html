@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!--
+  Monorail: the operator's online admin. Published as the only page at /monorail/. The public never sees this name:
+  what they see is RackTime (index.html, published at /racktime/). Nothing public links here.
+  Same security rule as index.html, for the same reasons.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; worker-src 'self' blob:; connect-src 'self' https://monorail-gate.spmapa.workers.dev; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Monorail</title>
+<link rel="icon" href="v7/icon.png" type="image/png">
+<link rel="stylesheet" href="v7/css/style.css">
+<script type="module" src="v7/js/start-admin.js"></script>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <h1><span class="brand-dot"></span> Monorail</h1>
+    <div class="sub" id="subline">Schedules</div>
+  </div>
+</header>
+<main id="view" class="wrap" aria-live="polite"></main>
+<noscript><div class="wrap"><div class="empty"><div class="empty-title">This page needs JavaScript</div></div></div></noscript>
+</body>
+</html>
